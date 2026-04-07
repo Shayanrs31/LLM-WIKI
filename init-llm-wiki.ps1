@@ -236,6 +236,10 @@ Use the `/llmwiki-explore` prompt command for a fully structured version of this
 - Keep page titles consistent - the H1 heading must match the frontmatter `title`.
 - When a source contradicts an existing claim, do not silently overwrite - note the contradiction and the date.
 - File query answers back into the wiki if they represent a useful synthesis.
+- **Synthesis pages must stay lean** - no journey pseudocode, no "powered by" tables that duplicate howto content. Target under 6k bytes. A synthesis is a map, not a second copy of the territory.
+- **Reference pages must be terse** - tables and values only. No explanatory footnotes, no ``why`` prose, no ``see TASK-XX`` pointers. If explanation is needed, it belongs in the howto file.
+- **Howto files over ~15k bytes should be split by domain** - replace the original with a navigation stub, create split files under ~12k bytes each. Each split file covers one build domain. Update index.md with all split files.
+- **Never renumber a sequence to close a gap** - if a numbered sequence has a gap (e.g. Phase 9 -> Phase 11), add a one-line tombstone entry at the gap rather than renumbering. Renumbering cascades across multiple files and introduces errors.
 "@
 
 New-WikiFile $claudeMd $claudeContent
@@ -376,6 +380,10 @@ Use /llmwiki-explore for the fully structured version of this workflow.
 - H1 heading must match the frontmatter `title` field.
 - Note contradictions explicitly - do not silently overwrite.
 - File useful query answers back into the wiki.
+- **Synthesis pages must stay lean** - no journey pseudocode, no ``powered by`` tables that duplicate howto content. Target under 6k bytes. A synthesis is a map, not a second copy of the territory.
+- **Reference pages must be terse** - tables and values only. No explanatory footnotes, no ``why`` prose, no ``see TASK-XX`` pointers. If explanation is needed, it belongs in the howto file.
+- **Howto files over ~15k bytes should be split by domain** - replace the original with a navigation stub, create split files under ~12k bytes each. Each split file covers one build domain. Update index.md with all split files.
+- **Never renumber a sequence to close a gap** - if a numbered sequence has a gap (e.g. Phase 9 -> Phase 11), add a one-line tombstone entry at the gap rather than renumbering. Renumbering cascades across multiple files and introduces errors.
 "@
 
 New-WikiFile $copilotMd $copilotContent

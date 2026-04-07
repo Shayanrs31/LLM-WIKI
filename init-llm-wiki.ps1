@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Bootstraps the LLM Wiki folder structure (Karpathy pattern) for any project.
     Sets up schemas for both Claude Code (CLAUDE.md) and GitHub Copilot.
@@ -122,7 +122,7 @@ Every wiki page should include YAML frontmatter:
 ```yaml
 ---
 title: "Page Title"
-tags: [concept, entity, source, synthesis]
+tags: [explanation]        # explanation | reference | howto | source | synthesis
 updated: YYYY-MM-DD
 source_count: 0
 ---
@@ -163,6 +163,21 @@ When the user asks a question against the wiki:
 
 ---
 
+## Decision Workflow
+
+When the user provides stakeholder answers to open questions:
+
+1. Update `wiki/reference/[topic]-open-questions.md` - mark each answered question as CONFIRMED with the decision text and date.
+2. Update all forward-looking wiki pages (reference, howto, concepts) that had BLOCKED or DECISION NEEDED markers referencing the resolved question - remove or update those markers.
+3. **Loop back to `wiki/sources/`** - scan every source page for `CONFLICT`, `Not confirmed`, `Not resolved`, or open-question references that the new decision closes. Replace each with `RESOLVED (YYYY-MM-DD): <one-line decision summary>`. Do not delete the original annotation - append the resolution below it.
+4. Update the `updated` date in the frontmatter of every modified page.
+5. Append a dated entry to wiki/log.md:
+   `## [$today] ingest | Stakeholder answers: <list of resolved question IDs>`
+
+> **Why step 3 is mandatory:** Source pages contain two kinds of content - immutable raw captures (never edit) and live analysis (CONFLICT flags, open question annotations). The analysis section must grow as decisions land. Source pages are not write-once; their analysis layer is expected to converge toward fully resolved over time.
+
+---
+
 ## Lint Workflow
 
 When the user asks you to lint or health-check the wiki:
@@ -183,18 +198,31 @@ When the user asks you to lint or health-check the wiki:
 
 ## Explore Workflow
 
-When the user wants to deeply understand a topic (not just query existing pages):
+When the user wants to deeply understand a topic, follow the Diataxis framework. Produce three separate pages, not one.
 
-1. Check wiki/index.md for any existing pages on this topic. Read them before proceeding.
-2. Frame the answer across four angles:
-   - **What is it?** - clear definition, variants, what it is not
-   - **How does it work?** - mechanics, architecture, event flow
-   - **When should I use it?** - use cases, trade-offs, decision criteria
-   - **What are the gotchas?** - limits, costs, failure modes, surprises
-3. Give one concrete realistic example (enterprise/production context where possible).
-4. List 2-3 related concepts worth exploring next.
-5. Write the full answer as a wiki page to wiki/concepts/[topic].md with frontmatter.
-6. Update wiki/index.md under Concepts and append to wiki/log.md:
+Folders: `wiki/concepts/` (Explanation), `wiki/reference/` (Reference), `wiki/howto/` (How-to).
+
+1. Check wiki/index.md for existing pages on this topic. Read them first.
+2. Frame the exploration: what problem it solves, who the audience is, what scope to cover.
+3. Write an **Explanation page** to `wiki/concepts/[topic].md` (tags: [explanation]):
+   - What is it? (definition, variants, what it is not)
+   - Why does it exist? (problem context)
+   - How does it work? (conceptual mental model, relationships - not step-by-step instructions)
+   - When should you use it? (decision criteria, trade-offs vs most common alternative)
+   - Key tensions and trade-offs (honest about downsides)
+4. Write a **Reference stub** to `wiki/reference/[topic].md` (tags: [reference]):
+   - Terse facts only. No prose. Quick-lookup tables.
+   - Include: limits/quotas, choice values with integer codes, API/table/column names, status codes.
+5. Write **How-to stubs** to `wiki/howto/[task-name].md` (tags: [howto]):
+   - One file per task. Title as a goal: "How to configure X", "How to trigger Y from Z".
+   - 1-3 stubs covering the most common tasks. Full steps to be filled later.
+6. Give one concrete realistic example (enterprise/production context).
+7. List 2-3 related topics to explore next, with their Diataxis type.
+8. Update wiki/index.md:
+   - Explanation page under Concepts
+   - Reference stub under Reference
+   - How-to stubs under How-to Guides
+9. Append to wiki/log.md:
    `## [$today] query | Deep dive: <topic>`
 
 Use the `/llmwiki-explore` prompt command for a fully structured version of this workflow.
@@ -244,7 +272,7 @@ Every wiki page should include YAML frontmatter:
 ```yaml
 ---
 title: "Page Title"
-tags: [concept, entity, source, synthesis]
+tags: [explanation]        # explanation | reference | howto | source | synthesis
 updated: YYYY-MM-DD
 source_count: 0
 ---
@@ -282,6 +310,21 @@ When answering a wiki query:
 
 ---
 
+## Decision Workflow
+
+When the user provides stakeholder answers to open questions:
+
+1. Update `wiki/reference/[topic]-open-questions.md` - mark each answered question as CONFIRMED with the decision text and date.
+2. Update all forward-looking wiki pages (reference, howto, concepts) that had BLOCKED or DECISION NEEDED markers referencing the resolved question - remove or update those markers.
+3. **Loop back to `wiki/sources/`** - scan every source page for `CONFLICT`, `Not confirmed`, `Not resolved`, or open-question references that the new decision closes. Replace each with `RESOLVED (YYYY-MM-DD): <one-line decision summary>`. Do not delete the original annotation - append the resolution below it.
+4. Update the `updated` date in the frontmatter of every modified page.
+5. Append to wiki/log.md:
+   `## [YYYY-MM-DD] ingest | Stakeholder answers: <list of resolved question IDs>`
+
+> **Why step 3 is mandatory:** Source pages contain two kinds of content - immutable raw captures (never edit) and live analysis (CONFLICT flags, open question annotations). The analysis section must grow as decisions land. Source pages are not write-once; their analysis layer is expected to converge toward fully resolved over time.
+
+---
+
 ## Lint Workflow
 
 When health-checking the wiki:
@@ -295,18 +338,31 @@ When health-checking the wiki:
 
 ## Explore Workflow
 
-When the user wants to deeply understand a topic from scratch:
+When the user wants to deeply understand a topic, follow the Diataxis framework. Produce three separate pages, not one.
 
-1. Check wiki/index.md for any existing pages on this topic. Read them first.
-2. Structure the answer across four angles:
-   - **What is it?** - definition, variants, what it is not
-   - **How does it work?** - mechanics, architecture, event or request flow
-   - **When should I use it?** - use cases, trade-offs, decision criteria vs alternatives
-   - **What are the gotchas?** - limits, costs, failure modes, common surprises
-3. Give one concrete realistic example in an enterprise or production context.
-4. List 2-3 related concepts to explore next.
-5. Write the full answer as a wiki page to wiki/concepts/[topic].md.
-6. Update wiki/index.md under Concepts and append to wiki/log.md:
+Folders: `wiki/concepts/` (Explanation), `wiki/reference/` (Reference), `wiki/howto/` (How-to).
+
+1. Check wiki/index.md for existing pages on this topic. Read them first.
+2. Frame the exploration: what problem it solves, who the audience is, what scope to cover.
+3. Write an **Explanation page** to `wiki/concepts/[topic].md` (tags: [explanation]):
+   - What is it? (definition, variants, what it is not)
+   - Why does it exist? (problem context)
+   - How does it work? (conceptual mental model — not step-by-step instructions)
+   - When should you use it? (decision criteria, trade-offs)
+   - Key tensions and trade-offs
+4. Write a **Reference stub** to `wiki/reference/[topic].md` (tags: [reference]):
+   - Terse facts only. No prose. Quick-lookup tables.
+   - Limits, quotas, choice values with integer codes, API/table/column names, status codes.
+5. Write **How-to stubs** to `wiki/howto/[task-name].md` (tags: [howto]):
+   - One file per task. Title as a goal: "How to configure X", "How to trigger Y from Z".
+   - 1-3 stubs. Full steps to be filled later.
+6. Give one concrete realistic example (enterprise/production context).
+7. List 2-3 related topics to explore next with their Diataxis type.
+8. Update wiki/index.md:
+   - Explanation page under Concepts
+   - Reference stub under Reference
+   - How-to stubs under How-to Guides
+9. Append to wiki/log.md:
    `## [YYYY-MM-DD] query | Deep dive: <topic>`
 
 Use /llmwiki-explore for the fully structured version of this workflow.
